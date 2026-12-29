@@ -1,0 +1,7 @@
+[
+  {
+    "id": "tr-residential", "country": "TR", "currency": "TRY", "date": "2026-04-04",
+    "lowEnergy": 0.494065, "highEnergy": 1.895808, "distribution": 2.4249, "energyTax": 0.05, "vat": 0.10, "dailyLimitKwh": 8,
+    "source": "EPDK 14461"
+  }
+]

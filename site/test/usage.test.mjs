@@ -1,0 +1,15 @@
+import test from "node:test"; import assert from "node:assert/strict";
+import { handle } from "../netlify/functions/usage.mjs"; import { FakeStore } from "./fake.mjs";
+const KEY = "k".repeat(32), T = Date.parse("2026-12-29T12:00:00Z"), D = 86400000, id = n => n.toString(16).padStart(32, "0");
+const call = (s, method, body, { now = T, key = KEY, auth } = {}) => handle(new Request("https://x/api/usage", { method, headers: auth ? { authorization: "Bearer " + auth } : {}, body: body && (typeof body === "string" ? body : JSON.stringify(body)) }), s, key, now);
+const ping = (n, x = {}) => ({ id: id(n), v: "1.0.0", kind: "setup", lang: "tr", os: "Windows 11", ...x });
+const stats = async (s, o) => (await call(s, "GET", null, { auth: KEY, ...o })).json();
+test("counts installs once per day and keeps the first day", async () => {
+  const s = new FakeStore(); await call(s, "POST", ping(1, { name: "Enes" }), { now: T - 5 * D }); await call(s, "POST", ping(1, { name: "Enes" })); await call(s, "POST", ping(1, { name: "Enes" })); await call(s, "POST", ping(2, { kind: "portable" }), { now: T - 20 * D });
+  const r = await stats(s); assert.deepEqual([r.total, r.today, r.week, r.month], [2, 1, 1, 2]); assert.equal(r.days.length, 30); assert.equal(r.days.at(-1).n, 1);
+  const u = r.users.find(x => x.name === "Enes"); assert.equal(u.first, "2026-12-24"); assert.equal(u.last, "2026-12-29"); assert.deepEqual(r.kinds, { setup: 1, portable: 1 });
+});
+test("statistics need the key", async () => { const s = new FakeStore(); assert.equal((await call(s, "GET")).status, 401); assert.equal((await call(s, "GET", null, { auth: "wrong" })).status, 401); assert.equal((await call(s, "GET", null, { key: "", auth: "" })).status, 503); assert.equal((await call(s, "GET", null, { key: "short", auth: "short" })).status, 503); });
+test("switching the name off removes it, switching sharing off removes everything", async () => { const s = new FakeStore(); await call(s, "POST", ping(1, { name: "Enes" })); await call(s, "POST", ping(1)); assert.equal((await stats(s)).users[0].name, ""); await call(s, "DELETE", { id: id(1) }); assert.equal(s.m.size, 0); });
+test("bad input is refused", async () => { const s = new FakeStore(); for (const b of ["{", "null", { id: "x" }, { id: id(1), v: "abc" }, { id: "../" + id(1), v: "1.0.0" }]) assert.equal((await call(s, "POST", b)).status, 400); assert.equal((await call(s, "POST", "x".repeat(1001))).status, 413); assert.equal((await call(s, "PUT", {})).status, 405); assert.equal(s.m.size, 0); await call(s, "POST", ping(1, { name: "<b>\u0000A</b>" + "x".repeat(90) })); assert.ok(!/[<>\u0000]/.test((await stats(s)).users[0].name)); assert.ok((await stats(s)).users[0].name.length <= 40); });
+test("old records are cleaned up", async () => { const s = new FakeStore(); await call(s, "POST", ping(1), { now: T - 400 * D }); await call(s, "POST", ping(2), { now: T - 60 * D }); const r = await stats(s); assert.equal(r.total, 1); assert.deepEqual([...s.m.keys()], ["u/" + id(2)]); });

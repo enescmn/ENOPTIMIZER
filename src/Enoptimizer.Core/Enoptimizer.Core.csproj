@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><RootNamespace>Enoptimizer.Core</RootNamespace></PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Enoptimizer.Tests" />
+    <AssemblyMetadata Include="Repository" Value="$(OfficialRepository)" />
+    <AssemblyMetadata Include="Site" Value="$(OfficialSite)" />
+  </ItemGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.WindowsDesktop.App" />
+    <PackageReference Include="LibreHardwareMonitorLib" Version="0.9.6" />
+    <PackageReference Include="Microsoft.Data.Sqlite.Core" Version="10.0.16" />
+    <PackageReference Include="SQLitePCLRaw.bundle_winsqlite3" Version="2.1.*" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Lang\*.json" LogicalName="lang.%(Filename).json" />
+    <EmbeddedResource Include="Infra\v2.sql" LogicalName="v2.sql" />
+    <EmbeddedResource Include="Hardware\tariffs.json" LogicalName="tariffs.json" />
+  </ItemGroup>
+</Project>

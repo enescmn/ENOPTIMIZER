@@ -1,0 +1,4 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><OutputType>Exe</OutputType><RootNamespace>Enoptimizer.Tests</RootNamespace></PropertyGroup>
+  <ItemGroup><ProjectReference Include="..\..\src\Enoptimizer.Core\Enoptimizer.Core.csproj" /></ItemGroup>
+</Project>

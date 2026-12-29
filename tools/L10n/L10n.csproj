@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><OutputType>Exe</OutputType><RollForward>LatestMajor</RollForward><NoWarn>$(NoWarn);CS1701;CS1702;MSB3277</NoWarn></PropertyGroup>
+  <!-- Roslyn ships inside the .NET SDK, so this developer tool needs no package. -->
+  <ItemGroup>
+    <Reference Include="$(MSBuildToolsPath)\Roslyn\bincore\Microsoft.CodeAnalysis.dll" />
+    <Reference Include="$(MSBuildToolsPath)\Roslyn\bincore\Microsoft.CodeAnalysis.CSharp.dll" />
+  </ItemGroup>
+  <ItemGroup><None Update="extra.txt" CopyToOutputDirectory="Always" /></ItemGroup>
+</Project>

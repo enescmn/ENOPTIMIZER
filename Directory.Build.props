@@ -1,0 +1,30 @@
+<Project>
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <Platforms>x64</Platforms>
+    <PlatformTarget>x64</PlatformTarget>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SelfContained>false</SelfContained>
+    <Version>1.0.0</Version>
+    <Company>ENOPTIMIZER</Company>
+    <Product>ENOPTIMIZER</Product>
+    <Authors>Enes Çimen</Authors>
+    <Copyright>© 2026 ENOPTIMIZER. Developed by Enes Çimen.</Copyright>
+    <!-- The only place the app accepts updates from. Empty = update check is switched off and says so. -->
+    <OfficialRepository>enescmn/ENOPTIMIZER</OfficialRepository>
+    <OfficialSite>https://enoptimizer.netlify.app</OfficialSite>
+    <NeutralLanguage>tr-TR</NeutralLanguage>
+    <SatelliteResourceLanguages>tr;en</SatelliteResourceLanguages>
+    <NoWarn>$(NoWarn);CA1416;WFAC010;NU1701</NoWarn>
+    <!-- No folder names of the build machine inside the released files -->
+    <PathMap>$(MSBuildThisFileDirectory)=/_/</PathMap>
+    <Deterministic>true</Deterministic>
+    <UseArtifactsOutput>true</UseArtifactsOutput>
+    <ArtifactsPath Condition="'$(ENO_ARTIFACTS)' != ''">$(ENO_ARTIFACTS)</ArtifactsPath>
+    <ArtifactsPath Condition="'$(ENO_ARTIFACTS)' == ''">$(MSBuildThisFileDirectory)artifacts</ArtifactsPath>
+  </PropertyGroup>
+</Project>

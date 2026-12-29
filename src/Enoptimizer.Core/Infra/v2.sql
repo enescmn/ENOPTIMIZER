@@ -1,0 +1,21 @@
+-- v2: words that were stored in Turkish become language-neutral codes.
+UPDATE devices SET kind='unknown' WHERE kind='Bilinmeyen';
+UPDATE devices SET kind='router' WHERE kind='Modem';
+UPDATE devices SET kind='pc' WHERE kind='Bilgisayar';
+UPDATE devices SET kind='printer' WHERE kind='Yazıcı';
+UPDATE devices SET kind='console' WHERE kind='Oyun konsolu';
+UPDATE devices SET kind='tablet' WHERE kind='Tablet';
+UPDATE devices SET kind='phone' WHERE kind='Telefon';
+UPDATE devices SET kind='tv' WHERE kind='Televizyon';
+UPDATE devices SET kind='iot' WHERE kind='Akıllı ev';
+UPDATE devices SET kind='netdev' WHERE kind='Ağ cihazı';
+UPDATE devices SET kind='mobile' WHERE kind='Telefon ya da tablet (olası)';
+UPDATE bench SET metric='single' WHERE metric='Tek çekirdek';
+UPDATE bench SET metric='multi' WHERE metric='Çok çekirdek';
+UPDATE bench SET metric='read' WHERE metric='Okuma';
+UPDATE bench SET metric='copy' WHERE metric='Kopyalama';
+UPDATE bench SET metric='latency' WHERE metric='Gecikme';
+UPDATE bench SET metric='compute' WHERE metric='Hesaplama gücü';
+UPDATE bench SET unit='pts' WHERE unit='puan';
+UPDATE installs SET action='upgrade' WHERE action='Güncelleme';
+UPDATE installs SET action='install' WHERE action='Kurulum';

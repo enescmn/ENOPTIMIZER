@@ -1,0 +1,15 @@
+ENOPTIMIZER uses the following open-source components. Each one keeps its own license.
+
+LibreHardwareMonitorLib 0.9.6     MPL-2.0      https://github.com/LibreHardwareMonitor/LibreHardwareMonitor
+BlackSharp.Core 1.0.4             MPL-2.0      https://github.com/Blacktempel/BlackSharp
+DiskInfoToolkit 1.1.2             MPL-2.0      https://github.com/Blacktempel/DiskInfoToolkit
+RAMSPDToolkit 1.4.2               MPL-2.0      https://github.com/Blacktempel/RAMSPDToolkit
+HidSharp 2.6.4                    Apache-2.0   https://software.seekye.com/hidsharp     Copyright 2010-2025 James Bellinger
+SQLitePCLRaw 2.1                  Apache-2.0   https://github.com/ericsink/SQLitePCL.raw     Copyright 2014-2024 SourceGear, LLC
+.NET Runtime, WPF, Windows Forms  MIT          https://github.com/dotnet     Copyright .NET Foundation and Contributors
+Microsoft.Data.Sqlite, System.*   MIT          https://github.com/dotnet     Copyright Microsoft Corporation
+Mono.Posix.NETStandard 1.0.0      MIT          https://github.com/mono/mono     Copyright Microsoft Corporation
+
+The MPL-2.0 components are used without changes. Their source code is available at the addresses above.
+License texts: https://www.mozilla.org/MPL/2.0/   https://www.apache.org/licenses/LICENSE-2.0   https://opensource.org/license/mit
+PawnIO (https://pawnio.eu) is not included. It is an optional driver that the user installs separately.

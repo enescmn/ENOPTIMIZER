@@ -1,0 +1,6 @@
+// Local stand-in for the Netlify function: node site/test/dev-server.mjs [port] [key] [--seed]
+import { createServer } from "node:http"; import { handle } from "../netlify/functions/usage.mjs"; import { FakeStore } from "./fake.mjs";
+const [port = "8899", key = "local-test-key-local-test-key"] = process.argv.slice(2), store = new FakeStore();
+if (process.argv.includes("--seed")) for (let i = 1; i <= 40; i++) for (let d = i % 28; d >= 0; d -= 1 + i % 5)
+  await handle(new Request("http://x", { method: "POST", body: JSON.stringify({ id: i.toString(16).padStart(32, "0"), v: i % 4 ? "1.0.0" : "0.9.0", kind: i % 3 ? "setup" : "portable", lang: i % 5 ? "tr" : "en", os: i % 6 ? "Windows 11" : "Windows 10", name: i % 2 ? "Test " + i : "" }) }), store, key, Date.now() - d * 86400000);
+createServer(async (q, r) => { const b = []; for await (const c of q) b.push(c); const body = Buffer.concat(b); const x = await handle(new Request("http://x" + q.url, { method: q.method, headers: q.headers, body: body.length ? body : undefined }), store, key); console.log(q.method, body.toString(), x.status); r.writeHead(x.status, { "content-type": "application/json" }); r.end(await x.text()); }).listen(+port, "127.0.0.1", () => console.log("ready"));

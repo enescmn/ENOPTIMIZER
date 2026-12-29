@@ -1,0 +1,11 @@
+artifacts/
+release/
+bin/
+obj/
+*.pfx
+*.p12
+*.user
+.vs/
+site/dist/
+node_modules/
+.claude/

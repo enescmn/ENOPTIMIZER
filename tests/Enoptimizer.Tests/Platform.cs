@@ -1,0 +1,28 @@
+using System.Text.Json;
+using System.Text.RegularExpressions;
+using Enoptimizer.Core;
+using static Enoptimizer.Tests.H;
+namespace Enoptimizer.Tests;
+
+/// <summary>Languages, data upgrades, EDID and the display safety guard.</summary>
+static class Platform
+{
+    static byte[] Edid(params byte[][] blocks) { var b = new byte[128 * blocks.Length]; for (int i = 0; i < blocks.Length; i++) { blocks[i].CopyTo(b, i * 128); int s = 0; for (int k = 0; k < 127; k++) s += b[i * 128 + k]; b[i * 128 + 127] = (byte)(256 - s % 256); } return b; }
+    /// <summary>1920x1080 at 143.85 Hz (332.88 MHz, 2000x1157), range 48-144 Hz.</summary>
+    static byte[] Base() { var b = new byte[128]; new byte[] { 0, 255, 255, 255, 255, 255, 255, 0 }.CopyTo(b, 0); b[8] = 0x06; b[9] = 0xB3; b[17] = 30; b[18] = 1; b[19] = 4; b[20] = 0xA5; for (int i = 38; i < 54; i++) b[i] = 1; int p = 33288, ha = 1920, hb = 80, va = 1080, vb = 77; new byte[] { (byte)p, (byte)(p >> 8), (byte)ha, (byte)hb, (byte)(ha >> 8 << 4 | hb >> 8), (byte)va, (byte)vb, (byte)(va >> 8 << 4 | vb >> 8), 8, 32, 0x35, 0 }.CopyTo(b, 54); b[72 + 3] = 0xFD; b[72 + 5] = 48; b[72 + 6] = 144; b[72 + 7] = 30; b[72 + 8] = 160; b[72 + 9] = 34; return b; }
+    public static async Task Run()
+    {
+        await S("dil: iki dilde aynı anahtarlar ve yer tutucular", () => { var tr = L.Table("tr"); var en = L.Table("en"); True(tr.Count > 1000, "az"); True(tr.Keys.ToHashSet().SetEquals(en.Keys), string.Join(",", tr.Keys.Except(en.Keys).Concat(en.Keys.Except(tr.Keys)).Take(5))); foreach (var (k, v) in tr) { string P(string s) => string.Join(",", Regex.Matches(s, @"\{(\d+)").Select(m => m.Groups[1].Value).Distinct().Order()); Eq(P(en[k]), P(v), k); True(v != "" && en[k] != "", k); } });
+        await S("dil: İngilizce tabloda Türkçe harf kalmadı", () => { var bad = L.Table("en").Where(x => !x.Key.StartsWith('_') && Regex.IsMatch(x.Value, "[ğĞıİşŞ]")).Select(x => x.Key).ToList(); True(bad.Count == 0, string.Join(", ", bad)); });
+        await S("dil: anında geçiş, biçimler ve olay", () => { int n = 0; void H() => n++; L.Changed += H; try { L.Force("en"); Eq(L.T("common.unknown"), L.Table("en")["common.unknown"]); True(Fmt.Pct(42) is "42%" or "%42", Fmt.Pct(42)); L.Force("tr"); Eq(Fmt.Pct(42), "%42"); Eq(n, 2); Eq(L.T("no.such.key"), "no.such.key"); } finally { L.Changed -= H; L.Force("tr"); } });
+        await S("sekmeler: her dilde aynı ayarlar ve temizlik hedefleri", () => { L.Force("en"); var a = Tweaks.All.Select(t => t.Id).ToList(); var e = Tweaks.All[0].Name; L.Force("tr"); True(a.SequenceEqual(Tweaks.All.Select(t => t.Id)) && e != Tweaks.All[0].Name, "dil değişmedi"); });
+        await S("bölge: tarifesi olmayan ülkede fiyat uydurulmaz", () => { var e = new EnergySettings(); Tariff.Prepare(e, "DE"); True(e.TariffId == "custom" && !Tariff.HasPrice(e), "fiyat var"); var t = new EnergySettings(); Tariff.Prepare(t, "TR"); True(Tariff.HasPrice(t) && t.Currency == "TRY", "TR tarifesi yok"); });
+        await S("veritabanı v1 -> v2: kayıtlar korunur", () => { Db.Exec("INSERT INTO devices(mac,ip,name,alias,vendor,kind,trusted,first,last,network,bytes) VALUES('T1','1','n','Takma ad','v','Oyun konsolu',1,1,1,'n',0)"); Db.Exec("INSERT INTO bench(ts,kind,metric,value,unit) VALUES(1,'cpu','Tek çekirdek',123,'puan')"); double b = Db.Scalar("SELECT COUNT(*) FROM backups") ?? 0; Db.Exec("PRAGMA user_version=1"); Db.Close(); var r = Db.Query("SELECT kind,alias,trusted FROM devices WHERE mac='T1'", x => (x.S(0), x.S(1), x.D(2))).Single(); Eq(r.Item1, "console"); Eq(r.Item2, "Takma ad"); Near(r.Item3, 1, 0); Eq(Db.Query("SELECT metric||unit FROM bench WHERE ts=1", x => x.S(0)).Single(), "singlepts"); Near(Db.Scalar("SELECT COUNT(*) FROM backups") ?? -1, b, 0); Near(Db.Scalar("PRAGMA user_version") ?? 0, 2, 0); });
+        await S("ayarlar v1 -> v2: seçimler korunur", () => { var s = Store.Migrate(JsonSerializer.Deserialize<Settings>("""{"UserName":"Enes","Theme":"Midnight","Energy":{"UseCustomPrice":true,"CustomPrice":5.5},"FavoriteApps":["7zip.7zip"]}""")!); Eq(s.UserName, "Enes"); Eq(s.Theme, "Midnight"); Eq(s.Energy.CustomPrice, 5.5); Eq(s.Energy.TariffId, "custom"); Eq(s.FavoriteApps.Count, 1); Eq(s.Language, "auto"); });
+        await S("EDID: mod, aralık ve sağlama", () => { var c = EdidDetail.Parse(Edid(Base())); True(c.ChecksumOk, "sağlama"); True(c.Modes.Any(m => m.W == 1920 && m.H == 1080 && Math.Abs(m.Hz - 143.85) < 0.02), string.Join(";", c.Modes)); Eq(c.VrrMin, 48); Eq(c.VrrMax, 144); Near(c.MaxPclkMHz, 340, 0); var bad = Edid(Base()); bad[60] ^= 1; True(!EdidDetail.Parse(bad).ChecksumOk, "bozuk EDID geçti"); Eq(EdidDetail.Parse(Array.Empty<byte>()).Modes.Count, 0); });
+        await S("özel Hz: küçük adım ve üst sınır", () => { var l = MonitorCenter.Steps(144); Eq(l[0], 145); True(l.Zip(l.Skip(1)).All(x => x.Second - x.First == 5) && l[^1] <= 144 * 1.15, string.Join(",", l)); });
+        var exe = Environment.GetEnvironmentVariable("ENO_APP"); if (exe == null) { Say("ENO_APP yok: ekran güvenlik süreci testi atlandı"); return; }
+        await T("ekran denemesi: onay gelmezse güvenlik süreci geri alır", async () => { var t = ModeTrial.Start("dry", "TEST", new(1, 1, 1), 0, -2, exe); for (int i = 0; i < 60 && !t.Reverted; i++) await Task.Delay(100); True(t.Reverted, "geri alınmadı"); try { t.Confirm(); } catch (InvalidOperationException) { return; } throw new Exception("süre bitince onay kabul edildi"); });
+        await T("ekran denemesi: onaylanan ayar geri alınmaz", async () => { var t = ModeTrial.Start("dry", "TEST", new(1, 1, 1), 0, 0, exe); t.Confirm(); await Task.Delay(3600); True(!t.Reverted, "geri alındı"); });
+    }
+}

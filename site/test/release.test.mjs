@@ -1,0 +1,6 @@
+import test from "node:test"; import assert from "node:assert/strict"; import { latest } from "../release.mjs";
+const R = "eno/app", H = "a".repeat(64), base = "https://github.com/eno/app/releases";
+const fake = (o = {}) => async (u, x) => u === base + "/latest" ? { headers: new Headers({ location: o.to ?? base + "/tag/v1.2.3" }) } : u.endsWith("checksum.txt") ? { ok: true, text: async () => o.sums ?? `${H}  ENOPTIMIZER-Setup-1.2.3.exe\n${H} *ENOPTIMIZER-Portable-1.2.3.zip\n` } : { ok: !o.gone, headers: new Headers({ "content-length": "52000000", "last-modified": "Tue, 29 Dec 2026 20:00:00 GMT" }) };
+test("reads version, size and checksum of the newest release", async () => { const r = await latest(R, fake()); assert.equal(r.version, "1.2.3"); assert.equal(r.setup.url, base + "/download/v1.2.3/ENOPTIMIZER-Setup-1.2.3.exe"); assert.equal(r.portable.sha, H); assert.equal(r.setup.size, 52000000); assert.equal(r.date, "2026-12-29"); });
+test("no release, or a redirect to another repository, gives nothing", async () => { assert.equal(await latest(R, fake({ to: base })), null); assert.equal(await latest(R, fake({ to: "https://github.com/evil/app/releases/tag/v1.2.3" })), null); });
+test("a missing file or checksum stops the build", async () => { await assert.rejects(latest(R, fake({ gone: true }))); await assert.rejects(latest(R, fake({ sums: "x" }))); });

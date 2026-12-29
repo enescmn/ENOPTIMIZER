@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <RootNamespace>Enoptimizer.App</RootNamespace>
+    <AssemblyName>ENOPTIMIZER</AssemblyName>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Assets\enoptimizer.ico</ApplicationIcon>
+    <TieredPGO>true</TieredPGO>
+    <ConcurrentGarbageCollection>false</ConcurrentGarbageCollection>
+  </PropertyGroup>
+  <ItemGroup>
+    <Using Remove="System.Windows.Forms" />
+    <Using Remove="System.Drawing" />
+    <ProjectReference Include="..\Enoptimizer.Core\Enoptimizer.Core.csproj" />
+    <Resource Include="Assets\enoptimizer.ico" />
+  </ItemGroup>
+  <!-- Linux helper libraries of a dependency; Windows never loads them. -->
+  <Target Name="DropMonoHelpers" AfterTargets="ComputeResolvedFilesToPublishList">
+    <ItemGroup>
+      <ResolvedFileToPublish Remove="@(ResolvedFileToPublish)" Condition="$([System.String]::Copy('%(Filename)').EndsWith('MonoPosixHelper'))" />
+    </ItemGroup>
+  </Target>
+</Project>

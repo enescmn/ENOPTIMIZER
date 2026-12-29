@@ -1,0 +1,74 @@
+ (tahmin)
+-novid gerekmez
+{0} {1} koduyla bitti. {2}
+{0} {1} saniyede bitmedi.
+{0} adet
+{0} FPS (VRR ile) / {1}
+{0} Hz ekran
+{0}, {1}: ortalama {2:0} FPS, %1 low {3:0}
+{0}: {1:yyyy} tarihli
+Anakart ve BIOS
+Beklenmedik kapanma
+Bellek
+Bellek neredeyse dolu
+Bilinen bir yan etkisi yok.
+bilinmeyen uygulama
+bilinmiyor
+Bilinmiyor
+Compute shader
+Copilot'u gizle
+Core 10. nesil
+Core 11. nesil
+Core 12. nesil
+Core 13. nesil
+Core 14. nesil
+Core 6.-9. nesil
+CPU benchmark {0:0} puan
+Dahili
+Dahili (eDP)
+Depolama
+Dikkat isteyenler: 
+Disk SMART komutunu desteklemiyor (hata {0}); USB kutularda bu normaldir.
+Eksik
+Elle eklendi
+Elle, 1-4
+Elle, 7-10
+Eski BIOS modu ya da desteklenmiyor
+eski CPU-Z
+Fare ivmesini kapat
+Gecikme
+Gerekirse Windows yeniden indirir.
+Geri bildirim isteklerini kapat
+Gizlilik
+GPU hesaplama {0:0} GFLOPS
+Grafik kalitesi
+Hata denetimi 0x{0:X}
+Hata kodu {0}
+Hesap servisi
+Kapak kapatma eylemi
+Kilitli
+Kurulum yeri sorabilir
+Kuruldu.
+Kuruluyor
+Mavi ekran
+Ofis
+OpenWrt hata kodu {0}
+Ortak
+Oyun
+Performans
+Projelere dokunulmaz.
+Rastgele okuma
+Rastgele yazma
+Roblox servisi
+Rockstar servisi
+Sahne ve profiller korunur.
+Sesli sohbet servisi
+Sistem
+Son {0} oyun oturumunda GPU %{1:0}, CPU %{2:0}
+Sorgu
+SSD var
+tahmin
+Tip {0}
+Windows Update hizmeti yok.
+Xbox servisi
+Yok
